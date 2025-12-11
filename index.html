@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>블소네오 직업변경 계산기</title>
+    <style>
+        body {
+            font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+        }
+
+        .calculator-container {
+            background-color: white;
+            border: 2px solid #000;
+            width: 320px;
+            box-shadow: 5px 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .row {
+            display: flex;
+            border-bottom: 1px solid #000;
+            height: 40px;
+            align-items: center;
+        }
+
+        .row:last-child {
+            border-bottom: none;
+        }
+
+        /* 엑셀 스타일 라벨 (노란색 배경) */
+        .label {
+            width: 50%;
+            height: 100%;
+            background-color: #FFFF00; /* 엑셀 노란색 */
+            display: flex;
+            align-items: center;
+            padding-left: 10px;
+            font-weight: bold;
+            font-size: 16px;
+            border-right: 1px solid #000;
+            box-sizing: border-box;
+        }
+
+        /* 입력 및 출력 영역 */
+        .value {
+            width: 50%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end; /* 우측 정렬 */
+            padding-right: 10px;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+
+        /* 입력창 스타일 */
+        input[type="number"] {
+            width: 90%;
+            height: 80%;
+            text-align: right;
+            border: 2px solid #008000; /* 입력 가능한 곳 강조 (녹색 테두리) */
+            font-size: 16px;
+            font-weight: bold;
+            outline: none;
+        }
+
+        /* 읽기 전용 텍스트 스타일 */
+        .readonly {
+            color: #000;
+        }
+        
+        /* 강조 텍스트 */
+        .highlight {
+            color: #d32f2f;
+            font-weight: bold;
+        }
+
+        /* 제목 영역 */
+        h2 {
+            text-align: center;
+            margin: 10px 0;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+
+    <div>
+        <h2>블소네오 직업변경 계산기</h2>
+        <div class="calculator-container">
+            <div class="row">
+                <div class="label">전설무공수량</div>
+                <div class="value">
+                    <input type="number" id="legendaryCount" value="1" min="0" oninput="calculate()">
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="label" style="font-weight:normal; font-size:14px;">(참고) 장당 필요교환권</div>
+                <div class="value readonly">9</div>
+            </div>
+
+            <div class="row">
+                <div class="label">영웅무공수량</div>
+                <div class="value">
+                    <input type="number" id="heroicCount" value="0" min="0" oninput="calculate()">
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="label" style="font-weight:normal; font-size:14px;">(참고) 장당 필요교환권</div>
+                <div class="value readonly">1</div>
+            </div>
+
+            <div class="row">
+                <div class="label">총 교환권수량</div>
+                <div class="value readonly" id="totalTickets">9</div>
+            </div>
+
+            <div class="row">
+                <div class="label" style="background-color: #fff; border-bottom: 1px solid #ccc;">교환권가격(금)</div>
+                <div class="value readonly">25</div>
+            </div>
+
+            <div class="row">
+                <div class="label" style="background-color: #fff;">필요금화</div>
+                <div class="value readonly" id="totalGold">225</div>
+            </div>
+
+            <div class="row">
+                <div class="label">100금 시세(신석)</div>
+                <div class="value">
+                    <input type="number" id="goldRate" value="1700" step="10" oninput="calculate()">
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="label">필요신석</div>
+                <div class="value readonly" id="totalShinseok">3,825</div>
+            </div>
+
+            <div class="row">
+                <div class="label">현금가 (원)</div>
+                <div class="value readonly highlight" id="totalCash">47,813</div>
+            </div>
+        </div>
+        <p style="text-align: center; font-size: 12px; color: #666; margin-top: 10px;">
+            * 4,000신석 = 50,000원 기준 (1신석 = 12.5원)
+        </p>
+    </div>
+
+    <script>
+        function calculate() {
+            // 1. 입력값 가져오기
+            const legendaryCount = parseInt(document.getElementById('legendaryCount').value) || 0;
+            const heroicCount = parseInt(document.getElementById('heroicCount').value) || 0;
+            const goldRate = parseFloat(document.getElementById('goldRate').value) || 0;
+
+            // 상수 정의
+            const TICKET_PRICE_GOLD = 25; // 교환권 1장당 25금
+            const CASH_PER_SHINSEOK = 50000 / 4000; // 1신석당 12.5원
+
+            // 2. 계산 로직
+            
+            // 총 필요 교환권 수량 = (전설 * 9) + (영웅 * 1)
+            const totalTickets = (legendaryCount * 9) + (heroicCount * 1);
+
+            // 필요 금화 = 교환권 수량 * 25
+            const totalGold = totalTickets * TICKET_PRICE_GOLD;
+
+            // 필요 신석 = 필요 금화 * (100금당 신석가격 / 100)
+            const totalShinseok = totalGold * (goldRate / 100);
+
+            // 현금가 = 필요 신석 * 12.5
+            const totalCash = totalShinseok * CASH_PER_SHINSEOK;
+
+            // 3. 화면 업데이트 (천단위 콤마 추가)
+            document.getElementById('totalTickets').innerText = totalTickets.toLocaleString();
+            document.getElementById('totalGold').innerText = totalGold.toLocaleString();
+            
+            // 신석은 소수점 버림 처리 (일반적으로 정수 단위 사용)
+            document.getElementById('totalShinseok').innerText = Math.ceil(totalShinseok).toLocaleString();
+            
+            // 현금가는 소수점 반올림 처리
+            document.getElementById('totalCash').innerText = Math.round(totalCash).toLocaleString();
+        }
+
+        // 페이지 로드시 1회 실행
+        calculate();
+    </script>
+</body>
+</html>
